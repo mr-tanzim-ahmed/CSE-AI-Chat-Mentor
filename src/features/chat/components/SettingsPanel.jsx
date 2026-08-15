@@ -376,7 +376,7 @@ export function SettingsPanel({ isOpen, onClose, onLanguageChange, onVoiceInputE
 
           {/* Skills Management */}
           {activeTab === 'skills' && (
-            <div className="settings-section">
+            <div className="settings-section skills-section">
               <h3>Manage Your Skills</h3>
 
               {/* Add New Skill Button / Form */}
@@ -449,6 +449,9 @@ export function SettingsPanel({ isOpen, onClose, onLanguageChange, onVoiceInputE
                     )}
                   </div>
                 ))}
+              </div>
+              <div className="settings-section">
+
               </div>
             </div>
           )}

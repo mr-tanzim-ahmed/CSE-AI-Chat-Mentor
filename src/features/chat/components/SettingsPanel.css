@@ -83,7 +83,7 @@
   }
   
   .settings-panel {
-    max-width: 500px;
+    max-width: 640px;
     border-radius: 12px;
     max-height: 85vh;
   }
@@ -101,6 +101,9 @@
   border-bottom: 1px solid var(--border-color);
   background: linear-gradient(135deg, var(--primary-color), #2980b9);
   color: white;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 30;
 }
 
 .settings-title {
@@ -136,31 +139,41 @@
 .settings-tabs {
   display: flex;
   gap: 4px;
-  padding: 0 20px;
+  padding: 0 28px;
   border-bottom: 1px solid var(--border-color);
   overflow-x: auto;
   background: var(--input-bg);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 25;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
 }
 
 .settings-tab {
-  padding: 12px 16px;
-  background: none;
+  padding: 14px 20px;
+  background: transparent;
   border: none;
   cursor: pointer;
   color: var(--text-color);
   font-weight: 500;
   border-bottom: 3px solid transparent;
-  transition: all 0.2s;
+  transition: color 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
   white-space: nowrap;
 }
 
 .settings-tab:hover {
   color: var(--primary-color);
+  background: rgba(52, 152, 219, 0.08);
 }
 
 .settings-tab.active {
   color: var(--primary-color);
   border-bottom-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+}
+
+.settings-tab:active {
+  transform: translateY(1px);
 }
 
 /* ============================================================================
@@ -170,11 +183,15 @@
 .settings-content {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 28px;
+  scroll-behavior: smooth;
+  position: relative;
+  z-index: 1;
 }
 
 .settings-section {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
+  animation: settings-section-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .settings-section:last-child {
@@ -182,11 +199,16 @@
 }
 
 .settings-section h3 {
-  margin: 0 0 16px 0;
+  position: sticky;
+  top: -28px;
+  z-index: 10;
+  margin: 0 0 20px;
+  padding: 14px 0 12px;
   font-size: 1.1em;
   color: var(--text-color);
   border-bottom: 2px solid var(--border-color);
-  padding-bottom: 8px;
+  background: var(--bg-color);
+  box-shadow: 0 8px 12px -14px rgba(15, 23, 42, 0.75);
 }
 
 .settings-section h4 {
@@ -447,14 +469,38 @@
 }
 
 .skills-list {
-  margin-top: 20px;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--input-bg) 72%, transparent);
+}
+
+@keyframes settings-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skills-list h4 {
+  margin-top: 0;
+}
+
+.skills-section > .settings-btn {
+  min-height: 44px;
+  padding-inline: 20px;
 }
 
 .skill-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px;
+  padding: 16px;
   background: var(--input-bg);
   border-radius: 6px;
   margin-bottom: 8px;
@@ -512,6 +558,18 @@
 
 .delete-btn:hover {
   opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-section,
+  .settings-tab {
+    animation: none;
+    transition: none;
+  }
+
+  .settings-content {
+    scroll-behavior: auto;
+  }
 }
 
 /* ============================================================================
@@ -595,16 +653,21 @@
   }
 
   .settings-tabs {
-    padding: 0 12px;
+    padding: 0 16px;
     font-size: 0.9em;
   }
 
   .settings-tab {
-    padding: 10px 12px;
+    padding: 12px 14px;
   }
 
   .settings-content {
-    padding: 16px;
+    padding: 20px 16px;
+  }
+
+  .settings-section h3 {
+    top: -20px;
+    padding-top: 12px;
   }
 
   .settings-header {

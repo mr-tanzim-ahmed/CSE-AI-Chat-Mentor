@@ -44,7 +44,7 @@ export default function ChatBot() {
     onTranscript: handleTranscript,
   });
 
-  const { reading, error: ttsError, readText } = useTextToSpeech();
+  const { reading, error: ttsError, readText, stop: stopReading } = useTextToSpeech();
   const visibleError = errorMessage || speechError || ttsError;
 
   useEffect(() => {
@@ -97,6 +97,12 @@ export default function ChatBot() {
   };
 
   const handleReadLastAnswer = () => {
+    if (reading) {
+      stopReading();
+      setErrorMessage('');
+      return;
+    }
+
     if (!settings.voiceOutputEnabled) {
       setErrorMessage('Voice output is disabled in Settings. Enable it to read answers aloud.');
       return;
@@ -243,10 +249,10 @@ export default function ChatBot() {
               type="button"
               className={`aicb-header-btn ${reading ? 'is-active' : ''}`}
               onClick={handleReadLastAnswer}
-              title="Read the last AI answer"
-              aria-label="Read the last answer"
+              title={reading ? 'Stop reading aloud' : 'Read the last AI answer aloud'}
+              aria-label={reading ? 'Stop reading aloud' : 'Read the last answer aloud'}
             >
-              <Volume size={16} />
+              {reading ? <VolumeX size={16} /> : <Volume size={16} />}
             </button>
 
             <button
@@ -323,6 +329,10 @@ export default function ChatBot() {
           onMicStart={handleMicPressStart}
           onMicEnd={handleMicPressEnd}
         />
+
+        <footer className="aicb-footer">
+          © {new Date().getFullYear()} CSE AI Mentor. All rights reserved.
+        </footer>
       </div>
 
       <SettingsPanel
