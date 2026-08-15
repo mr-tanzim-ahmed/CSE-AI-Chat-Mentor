@@ -1,4 +1,3 @@
-import React from 'react';
 import ChatBot from './features/chat/ChatBot';
 import './App.css';
 

@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+function getSpeechRecognitionConstructor() {
+  if (typeof window === 'undefined') return null;
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
 export function useSpeechRecognition({ enabled, language, onTranscript }) {
   const recognitionRef = useRef(null);
   const [listening, setListening] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => (
+    getSpeechRecognitionConstructor() ? '' : 'Voice input is not supported in this browser. Please type your message.'
+  ));
 
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = getSpeechRecognitionConstructor();
     if (!SpeechRecognition) {
-      setError('Voice input is not supported in this browser. Please type your message.');
       return undefined;
     }
 
@@ -46,6 +52,7 @@ export function useSpeechRecognition({ enabled, language, onTranscript }) {
     recognitionRef.current = recognition;
 
     return () => {
+      recognitionRef.current = null;
       try {
         recognition.stop();
       } catch {

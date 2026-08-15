@@ -198,6 +198,7 @@ function buildCustomRequest(messages, systemPrompt, customConfig) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(customConfig.apiKey ? { Authorization: `Bearer ${customConfig.apiKey}` } : {}),
       ...customConfig.headers
     },
     body: JSON.stringify({
@@ -217,8 +218,8 @@ function buildCustomRequest(messages, systemPrompt, customConfig) {
  * Parse Gemini API response
  */
 function parseGeminiResponse(data) {
-  if (!data.ok) {
-    const error = data.error?.message || `API error: ${data.status}`;
+  if (data.error) {
+    const error = data.error.message || 'Gemini API error';
     throw new Error(error);
   }
   
@@ -257,6 +258,9 @@ function parseChatGPTResponse(data) {
  * Parse custom API response (assumes JSON with 'content' field)
  */
 function parseCustomResponse(data) {
+  if (data.error) {
+    throw new Error(data.error.message || 'Custom API error');
+  }
   return data.content || data.message || data.response || JSON.stringify(data);
 }
 
@@ -281,8 +285,9 @@ function getApiKey(provider) {
 
   // Fallback to environment variables
   const envKey = PROVIDER_CONFIGS[provider]?.apiKeyEnvVar;
-  if (envKey) {
-    return import.meta.env[envKey];
+  const environmentKey = envKey ? import.meta.env[envKey] : '';
+  if (environmentKey) {
+    return environmentKey;
   }
 
   throw new Error(`API key not found for ${provider}. Please configure in settings.`);
@@ -338,7 +343,7 @@ export async function generateAIResponse({
         parseResponse = parseChatGPTResponse;
         break;
 
-      case 'custom':
+      case 'custom': {
         const customSettings = getStoredSettings()?.customModel;
         if (!customSettings?.endpoint) {
           throw new Error('Custom model not configured. Set endpoint in settings.');
@@ -348,6 +353,7 @@ export async function generateAIResponse({
         delete request.url;
         parseResponse = parseCustomResponse;
         break;
+      }
 
       default:
         throw new Error(`Unknown provider: ${provider}`);
@@ -355,7 +361,15 @@ export async function generateAIResponse({
 
     // Make API request
     const response = await fetch(url, request);
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(data?.error?.message || `Request failed with status ${response.status}`);
+    }
+
+    if (!data) {
+      throw new Error('The AI service returned an invalid response.');
+    }
 
     // Parse response based on provider
     return parseResponse(data);

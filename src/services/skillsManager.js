@@ -246,7 +246,6 @@ export const DEFAULT_SKILLS = [
 // Skills Storage Management
 // ============================================================================
 
-const SKILLS_STORAGE_KEY = 'cse_mentor_skills';
 const CUSTOM_SKILLS_STORAGE_KEY = 'cse_mentor_custom_skills';
 
 /**

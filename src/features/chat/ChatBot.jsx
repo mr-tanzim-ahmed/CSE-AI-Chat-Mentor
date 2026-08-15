@@ -10,10 +10,9 @@ import { useSettings } from './hooks/useSettings';
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { useTextToSpeech } from '../../hooks/useTextToSpeech';
 import { generateChatReply } from '../../services/geminiService';
-import { generateAIResponse, getSystemPromptForSkill } from '../../services/aiService';
-import { getSkillById } from '../../services/skillsManager';
-import { detectLanguage, getLanguagePreference } from './utils/language';
-import { safeReadStorage, safeWriteStorage } from '../../shared/utils/storage';
+import { generateAIResponse } from '../../services/aiService';
+import { getLanguagePreference } from './utils/language';
+import { safeWriteStorage } from '../../shared/utils/storage';
 import { ChatComposer } from './components/ChatComposer';
 import { ChatMessageList } from './components/ChatMessageList';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -28,8 +27,8 @@ export default function ChatBot() {
 
   const { language, setLanguage } = useChatLanguage();
   const { voiceInputEnabled, setVoiceInputEnabled } = useVoicePreferences();
-  const { messages, chatCount, appendMessage, replaceSession, clearSession, createUserMessage, createAssistantMessage } = useChatSession();
-  const { settings } = useSettings();
+  const { messages, chatCount, appendMessage, clearSession, createUserMessage } = useChatSession();
+  const { settings, updateSetting } = useSettings();
 
   const textareaRef = useRef(null);
   const scrollRef = useRef(null);
@@ -45,15 +44,8 @@ export default function ChatBot() {
     onTranscript: handleTranscript,
   });
 
-  const { reading, error: ttsError, readText, stop: stopReading } = useTextToSpeech();
-
-  useEffect(() => {
-    if (speechError) setErrorMessage(speechError);
-  }, [speechError]);
-
-  useEffect(() => {
-    if (ttsError) setErrorMessage(ttsError);
-  }, [ttsError]);
+  const { reading, error: ttsError, readText } = useTextToSpeech();
+  const visibleError = errorMessage || speechError || ttsError;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -105,6 +97,11 @@ export default function ChatBot() {
   };
 
   const handleReadLastAnswer = () => {
+    if (!settings.voiceOutputEnabled) {
+      setErrorMessage('Voice output is disabled in Settings. Enable it to read answers aloud.');
+      return;
+    }
+
     const lastModelMessage = [...messages].reverse().find((message) => message.role === 'model' && !message.error);
 
     if (!lastModelMessage) {
@@ -133,12 +130,12 @@ export default function ChatBot() {
       setLoading(true);
 
       try {
-        // Check if we should use new multi-API service or fallback to old gemini service
-        const useNewService = settings.provider && settings.provider !== 'gemini';
+        const useConfiguredProvider = settings.provider === 'custom'
+          ? settings.customModel?.enabled && settings.customModel?.endpoint
+          : Boolean(settings.apiKeys?.[settings.provider]);
         
         let replyText;
-        if (useNewService && settings.apiKeys?.[settings.provider]) {
-          // Use new multi-provider service
+        if (useConfiguredProvider) {
           replyText = await generateAIResponse({
             messages: nextHistory.map(m => ({
               role: m.role === 'model' ? 'assistant' : m.role,
@@ -147,10 +144,9 @@ export default function ChatBot() {
             provider: settings.provider,
             model: settings.model,
             skill: selectedSkill,
-            language: settings.language
+            language
           });
         } else {
-          // Fallback to existing gemini service
           replyText = await generateChatReply({
             history: nextHistory,
             language: getLanguagePreference(language),
@@ -219,7 +215,11 @@ export default function ChatBot() {
             <button
               type="button"
               className={`aicb-header-btn ${voiceInputEnabled ? 'is-active' : ''}`}
-              onClick={() => setVoiceInputEnabled((previous) => !previous)}
+              onClick={() => {
+                const nextValue = !voiceInputEnabled;
+                setVoiceInputEnabled(nextValue);
+                updateSetting('voiceInputEnabled', nextValue);
+              }}
               title={voiceInputEnabled ? 'Disable voice input' : 'Enable voice input'}
               aria-label={voiceInputEnabled ? 'Disable voice' : 'Enable voice'}
             >
@@ -229,7 +229,10 @@ export default function ChatBot() {
             <select
               className="aicb-header-select"
               value={language}
-              onChange={(event) => setLanguage(event.target.value)}
+              onChange={(event) => {
+                setLanguage(event.target.value);
+                updateSetting('language', event.target.value);
+              }}
               aria-label="Select language"
             >
               <option value="en">EN</option>
@@ -306,9 +309,9 @@ export default function ChatBot() {
           ))}
         </div>
 
-        <ChatMessageList messages={messages} loading={loading} />
+        <ChatMessageList messages={messages} loading={loading} scrollRef={scrollRef} />
 
-        {errorMessage && <div className="aicb-error-banner">{errorMessage}</div>}
+        {visibleError && <div className="aicb-error-banner">{visibleError}</div>}
 
         <ChatComposer
           input={input}
@@ -322,7 +325,12 @@ export default function ChatBot() {
         />
       </div>
 
-      <SettingsPanel isOpen={showSettings} onClose={() => setShowSettings(false)} />
+      <SettingsPanel
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        onLanguageChange={setLanguage}
+        onVoiceInputEnabledChange={setVoiceInputEnabled}
+      />
     </div>
   );
 }

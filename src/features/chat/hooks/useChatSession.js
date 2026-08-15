@@ -18,7 +18,16 @@ export function getSavedSession() {
   if (typeof window === 'undefined') return [welcomeMessage];
 
   const saved = safeReadStorage(window.localStorage, STORAGE_KEYS.session, [welcomeMessage]);
-  return Array.isArray(saved) && saved.length > 0 ? saved : [welcomeMessage];
+  if (!Array.isArray(saved)) return [welcomeMessage];
+
+  const validMessages = saved.filter((message) => (
+    message &&
+    (message.role === 'user' || message.role === 'model') &&
+    typeof message.text === 'string' &&
+    message.text.trim().length > 0
+  ));
+
+  return validMessages.length > 0 ? validMessages : [welcomeMessage];
 }
 
 export function useChatSession() {

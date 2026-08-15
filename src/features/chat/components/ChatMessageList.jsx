@@ -1,9 +1,9 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-export function ChatMessageList({ messages, loading }) {
+export function ChatMessageList({ messages, loading, scrollRef }) {
   return (
-    <div className="aicb-scroll">
+    <div className="aicb-scroll" ref={scrollRef}>
       {messages.map((message) => (
         <div key={message.id} className={`aicb-row ${message.role === 'user' ? 'is-user' : 'is-model'}`}>
           <div className={`aicb-bubble ${message.role === 'user' ? 'user' : 'model'} ${message.error ? 'error' : ''}`}>

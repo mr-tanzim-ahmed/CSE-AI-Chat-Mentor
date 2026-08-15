@@ -7,7 +7,7 @@
  * @component SkillSelector
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { getAllSkills, searchSkills } from '../../../services/skillsManager';
 import './SkillSelector.css';

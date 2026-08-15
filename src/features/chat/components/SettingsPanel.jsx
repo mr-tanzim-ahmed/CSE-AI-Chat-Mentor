@@ -13,12 +13,11 @@
  * @component SettingsPanel
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Settings,
   Moon,
   Sun,
-  Save,
   RotateCcw,
   Download,
   Upload,
@@ -41,45 +40,10 @@ import {
 } from '../../../services/skillsManager';
 import './SettingsPanel.css';
 
-// Provider configurations constant
-const PROVIDER_CONFIGS = {
-  gemini: {
-    name: 'Google Gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
-    models: [
-      { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Fast)', tier: 'free' },
-      { id: 'gemini-pro', name: 'Gemini Pro', tier: 'free' },
-      { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro (Advanced)', tier: 'pro' }
-    ],
-  },
-  claude: {
-    name: 'Anthropic Claude',
-    baseUrl: 'https://api.anthropic.com/v1',
-    models: [
-      { id: 'claude-3-haiku-20240307', name: 'Claude 3 Haiku (Fast)', tier: 'free' },
-      { id: 'claude-3-sonnet-20240229', name: 'Claude 3 Sonnet', tier: 'pro' },
-      { id: 'claude-3-opus-20240229', name: 'Claude 3 Opus (Advanced)', tier: 'pro' }
-    ],
-  },
-  chatgpt: {
-    name: 'OpenAI ChatGPT',
-    baseUrl: 'https://api.openai.com/v1',
-    models: [
-      { id: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo (Fast)', tier: 'free' },
-      { id: 'gpt-4', name: 'GPT-4 (Advanced)', tier: 'pro' },
-      { id: 'gpt-4-turbo', name: 'GPT-4 Turbo (Latest)', tier: 'pro' }
-    ],
-  },
-  custom: {
-    name: 'Custom Model',
-    baseUrl: '',
-    models: [],
-  }
-};
-
-export function SettingsPanel({ isOpen, onClose }) {
+export function SettingsPanel({ isOpen, onClose, onLanguageChange, onVoiceInputEnabledChange }) {
   const {
     settings,
+    updateSetting,
     setTheme,
     setProvider,
     setApiKey,
@@ -92,7 +56,6 @@ export function SettingsPanel({ isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('general'); // general, api, skills, custom
   const [showApiKey, setShowApiKey] = useState({});
   const [validationMessage, setValidationMessage] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
   const [showAddSkillForm, setShowAddSkillForm] = useState(false);
   const [newSkill, setNewSkill] = useState({ name: '', icon: '', description: '' });
   const [skills, setSkills] = useState(getAllSkills());
@@ -180,7 +143,7 @@ export function SettingsPanel({ isOpen, onClose }) {
         if (result.success) {
           setTimeout(() => window.location.reload(), 1500);
         }
-      } catch (error) {
+      } catch {
         setValidationMessage('Error: Invalid JSON file');
       }
     };
@@ -264,7 +227,10 @@ export function SettingsPanel({ isOpen, onClose }) {
                 <label>Language</label>
                 <select
                   value={settings.language}
-                  onChange={(e) => alert('Language change will be applied after page reload')}
+                  onChange={(event) => {
+                    updateSetting('language', event.target.value);
+                    onLanguageChange?.(event.target.value);
+                  }}
                   className="settings-select"
                 >
                   <option value="en">English</option>
@@ -278,7 +244,10 @@ export function SettingsPanel({ isOpen, onClose }) {
                   <input
                     type="checkbox"
                     checked={settings.voiceInputEnabled}
-                    onChange={(e) => alert('Voice settings update not fully implemented')}
+                    onChange={(event) => {
+                      updateSetting('voiceInputEnabled', event.target.checked);
+                      onVoiceInputEnabledChange?.(event.target.checked);
+                    }}
                   />
                   Enable Voice Input
                 </label>
@@ -289,7 +258,7 @@ export function SettingsPanel({ isOpen, onClose }) {
                   <input
                     type="checkbox"
                     checked={settings.voiceOutputEnabled}
-                    onChange={(e) => alert('Voice settings update not fully implemented')}
+                    onChange={(event) => updateSetting('voiceOutputEnabled', event.target.checked)}
                   />
                   Enable Voice Output
                 </label>
@@ -494,7 +463,10 @@ export function SettingsPanel({ isOpen, onClose }) {
                   <input
                     type="checkbox"
                     checked={settings.customModel?.enabled}
-                    onChange={(e) => setCustomModel({ enabled: e.target.checked })}
+                    onChange={(e) => {
+                      setCustomModel({ enabled: e.target.checked });
+                      if (e.target.checked) setProvider('custom', '');
+                    }}
                   />
                   Enable Custom Model
                 </label>
