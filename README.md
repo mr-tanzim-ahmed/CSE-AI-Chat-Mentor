@@ -1,4 +1,4 @@
-# CSE AI Mentor
+# CSE AI Chat Mentor
 
 CSE AI Mentor is a modern AI-powered academic assistant for computer science and software engineering students. It helps learners explore DSA, DBMS, operating systems, JavaScript, and project guidance through an interactive chat interface with multilingual support and voice features.
 

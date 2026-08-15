@@ -1,7 +1,22 @@
+/**
+ * Gemini Service Module
+ * 
+ * Handles all communication with Google's Generative AI API (Gemini).
+ * Provides a clean abstraction layer for sending messages and receiving AI responses.
+ * Implements the Service Layer pattern for API abstraction.
+ */
+
 import { getSystemPromptForText } from '../lib/chatConfig';
 
+/** Default Gemini model to use if not specified in environment */
 const DEFAULT_MODEL = 'gemini-2.0-flash';
 
+/**
+ * Retrieves the Gemini API key from environment variables.
+ * 
+ * @returns {string} The API key for authentication
+ * @throws {Error} If API key is missing or invalid
+ */
 function getApiKey() {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
@@ -12,6 +27,11 @@ function getApiKey() {
   return apiKey;
 }
 
+/**
+ * Retrieves the Gemini model name from environment variables.
+ * 
+ * @returns {string} Model name (e.g., 'gemini-2.0-flash')
+ */
 function getModelName() {
   return import.meta.env.VITE_GEMINI_MODEL || DEFAULT_MODEL;
 }

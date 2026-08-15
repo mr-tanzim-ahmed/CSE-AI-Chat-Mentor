@@ -1,0 +1,629 @@
+/**
+ * Settings Panel Styles
+ * Includes light/dark mode support
+ */
+
+:root {
+  --primary-color: #3498db;
+  --secondary-color: #2c3e50;
+  --success-color: #27ae60;
+  --danger-color: #e74c3c;
+  --warning-color: #f39c12;
+  --bg-color: #ffffff;
+  --text-color: #2c3e50;
+  --border-color: #ecf0f1;
+  --input-bg: #f8f9fa;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"],
+.dark-mode {
+  --bg-color: #1e1e1e;
+  --text-color: #ecf0f1;
+  --border-color: #333;
+  --input-bg: #2d2d2d;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================================
+   Overlay & Panel
+   ============================================================================ */
+
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-panel {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  background: var(--bg-color);
+  border-radius: 12px 12px 0 0;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+}
+
+@media (max-width: 768px) {
+  .settings-overlay {
+    align-items: flex-end;
+  }
+  
+  .settings-panel {
+    max-height: 95vh;
+  }
+}
+
+@media (min-width: 769px) {
+  .settings-overlay {
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .settings-panel {
+    max-width: 500px;
+    border-radius: 12px;
+    max-height: 85vh;
+  }
+}
+
+/* ============================================================================
+   Header
+   ============================================================================ */
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(135deg, var(--primary-color), #2980b9);
+  color: white;
+}
+
+.settings-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-title h2 {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.settings-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: white;
+  transition: background 0.2s;
+}
+
+.settings-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================================
+   Tabs
+   ============================================================================ */
+
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  background: var(--input-bg);
+}
+
+.settings-tab {
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-color);
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.settings-tab:hover {
+  color: var(--primary-color);
+}
+
+.settings-tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+/* ============================================================================
+   Content Area
+   ============================================================================ */
+
+.settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.settings-section {
+  margin-bottom: 28px;
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-section h3 {
+  margin: 0 0 16px 0;
+  font-size: 1.1em;
+  color: var(--text-color);
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+.settings-section h4 {
+  margin: 16px 0 12px 0;
+  font-size: 0.95em;
+  color: var(--text-color);
+  opacity: 0.8;
+}
+
+/* ============================================================================
+   Form Items
+   ============================================================================ */
+
+.settings-item {
+  margin-bottom: 16px;
+}
+
+.settings-item label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.settings-item input[type="checkbox"] {
+  margin-right: 8px;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.settings-input,
+.settings-textarea,
+.settings-select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.95em;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.settings-input:focus,
+.settings-textarea:focus,
+.settings-select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.settings-textarea {
+  resize: vertical;
+  min-height: 100px;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 0.85em;
+}
+
+/* ============================================================================
+   Theme Selector
+   ============================================================================ */
+
+.theme-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.theme-btn {
+  flex: 1;
+  padding: 10px;
+  background: var(--input-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-color);
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.theme-btn:hover {
+  border-color: var(--primary-color);
+}
+
+.theme-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+/* ============================================================================
+   Provider Grid
+   ============================================================================ */
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.provider-card {
+  padding: 16px;
+  background: var(--input-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  color: var(--text-color);
+}
+
+.provider-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.provider-card.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.provider-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.provider-models {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+/* ============================================================================
+   API Key Input
+   ============================================================================ */
+
+.api-key-item {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--input-bg);
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.api-key-item label {
+  margin-bottom: 8px;
+}
+
+.api-key-input {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.api-key-input input {
+  flex: 1;
+}
+
+.toggle-visibility {
+  padding: 8px 12px;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-color);
+  transition: background 0.2s;
+}
+
+.toggle-visibility:hover {
+  background: rgba(52, 152, 219, 0.1);
+  border-color: var(--primary-color);
+}
+
+.api-key-item small {
+  display: block;
+  margin-top: 6px;
+  opacity: 0.7;
+  color: var(--text-color);
+  font-size: 0.85em;
+}
+
+/* ============================================================================
+   Buttons
+   ============================================================================ */
+
+.settings-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.settings-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+  font-size: 0.95em;
+}
+
+.settings-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.settings-btn.secondary {
+  background: var(--border-color);
+  color: var(--text-color);
+}
+
+.settings-btn.secondary:hover {
+  background: rgba(52, 152, 219, 0.1);
+  border-color: var(--primary-color);
+}
+
+.settings-btn.danger {
+  background: var(--danger-color);
+}
+
+.settings-btn.danger:hover {
+  opacity: 0.9;
+}
+
+/* ============================================================================
+   Skills Management
+   ============================================================================ */
+
+.add-skill-form {
+  background: var(--input-bg);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border-color);
+}
+
+.add-skill-form h4 {
+  margin-top: 0;
+}
+
+.add-skill-form input,
+.add-skill-form textarea {
+  margin-bottom: 12px;
+}
+
+.skills-list {
+  margin-top: 20px;
+}
+
+.skill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--input-bg);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.skill-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.skill-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.skill-icon {
+  font-size: 1.5em;
+  flex-shrink: 0;
+}
+
+.skill-details {
+  flex: 1;
+}
+
+.skill-name {
+  font-weight: 500;
+  color: var(--text-color);
+  margin-bottom: 2px;
+}
+
+.skill-desc {
+  font-size: 0.85em;
+  opacity: 0.7;
+  color: var(--text-color);
+}
+
+.delete-btn {
+  padding: 6px 8px;
+  background: var(--danger-color);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+
+.delete-btn:hover {
+  opacity: 0.8;
+}
+
+/* ============================================================================
+   Danger Zone
+   ============================================================================ */
+
+.settings-danger-zone {
+  padding: 16px;
+  background: rgba(231, 76, 60, 0.1);
+  border: 1px solid var(--danger-color);
+  border-radius: 8px;
+  margin-top: 24px;
+}
+
+.settings-danger-zone button {
+  width: 100%;
+}
+
+/* ============================================================================
+   Messages
+   ============================================================================ */
+
+.validation-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success-color);
+  border-radius: 6px;
+  margin-top: 16px;
+  font-size: 0.9em;
+}
+
+.settings-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+  background: var(--input-bg);
+  text-align: center;
+  color: var(--text-color);
+}
+
+.settings-footer.message {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success-color);
+}
+
+/* ============================================================================
+   Scrollbar Styling
+   ============================================================================ */
+
+.settings-content::-webkit-scrollbar,
+.settings-tabs::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.settings-content::-webkit-scrollbar-track,
+.settings-tabs::-webkit-scrollbar-track {
+  background: var(--input-bg);
+}
+
+.settings-content::-webkit-scrollbar-thumb,
+.settings-tabs::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+.settings-content::-webkit-scrollbar-thumb:hover,
+.settings-tabs::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
+}
+
+/* ============================================================================
+   Responsive Design
+   ============================================================================ */
+
+@media (max-width: 480px) {
+  .settings-panel {
+    border-radius: 12px 12px 0 0;
+  }
+
+  .settings-tabs {
+    padding: 0 12px;
+    font-size: 0.9em;
+  }
+
+  .settings-tab {
+    padding: 10px 12px;
+  }
+
+  .settings-content {
+    padding: 16px;
+  }
+
+  .settings-header {
+    padding: 16px;
+  }
+
+  .settings-title h2 {
+    font-size: 1.2em;
+  }
+
+  .provider-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .settings-buttons {
+    flex-direction: column;
+  }
+
+  .settings-btn {
+    width: 100%;
+  }
+}
