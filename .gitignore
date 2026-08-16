@@ -20,7 +20,6 @@ lerna-debug.log*
 # Local environment variables
 # Exclude all .env files, except for .env.example
 .env*
-!.env.example
 
 # Local overrides
 *.local
